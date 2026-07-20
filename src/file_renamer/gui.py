@@ -399,7 +399,8 @@ class FileRenamerApp(tk.Tk):
             self.folder_var.set(path)
             self._refresh_preview()
 
-    def _options(self) -> RenameOptions:
+    def _rename_options(self) -> RenameOptions:
+        # Named to avoid clashing with tkinter.Misc._options used by configure().
         sep = self.separator_var.get()
         separator = "" if sep == "(none)" else sep
         try:
@@ -425,7 +426,7 @@ class FileRenamerApp(tk.Tk):
 
         folder = Path(folder_text)
         try:
-            plans = plan_renames(folder, self._options())
+            plans = plan_renames(folder, self._rename_options())
         except (OSError, ValueError) as exc:
             self._set_preview([f"Error: {exc}"])
             self.status_var.set("Fix the issue above, then try again.")
@@ -460,7 +461,7 @@ class FileRenamerApp(tk.Tk):
             return
 
         try:
-            plans = plan_renames(Path(folder_text), self._options())
+            plans = plan_renames(Path(folder_text), self._rename_options())
         except (OSError, ValueError) as exc:
             self.status_var.set(str(exc))
             self._show_message_banner(str(exc), ok=False)
