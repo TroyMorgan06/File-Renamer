@@ -27,7 +27,8 @@ classifiers = [
 file-renamer = "file_renamer.gui:main"
 
 [project.optional-dependencies]
-dev = ["pytest>=8.0"]
+dev = ["pytest>=8.0", "pyinstaller>=6.0"]
+build = ["pyinstaller>=6.0"]
 
 [tool.setuptools.packages.find]
 where = ["src"]

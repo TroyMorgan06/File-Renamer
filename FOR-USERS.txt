@@ -1,0 +1,25 @@
+File Renamer — quick start (Windows)
+=====================================
+
+You do NOT need Python or any other software.
+
+1. Download FileRenamer.exe from the GitHub "Releases" page for this project.
+2. Save it anywhere you like (Desktop, Downloads, or a "Tools" folder).
+3. Double-click FileRenamer.exe to open the app.
+
+First time only:
+  Windows may show "Windows protected your PC" because the file is not signed.
+  Click "More info", then "Run anyway". This is normal for free indie tools.
+
+How to use:
+  1. Browse to the folder that contains your files.
+  2. Enter a base name and starting number.
+  3. Check the preview.
+  4. Click "Rename files" and confirm.
+
+Tips:
+  - Only files directly inside the folder you pick are renamed (not subfolders).
+  - Make a backup copy of important files before renaming, just in case.
+
+Uninstall:
+  Delete FileRenamer.exe. Nothing else was installed.

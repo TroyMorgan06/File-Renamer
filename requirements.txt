@@ -1,3 +1,5 @@
-# Runtime uses only the Python standard library (tkinter).
-# Install dev tools for tests:
-#   pip install -e ".[dev]"
+# End users: download FileRenamer.exe from GitHub Releases — no pip install needed.
+#
+# Developers (run from source): no runtime packages; uses Python stdlib only.
+#   pip install pytest          # optional, for tests
+#   pip install pyinstaller     # optional, to build the .exe
