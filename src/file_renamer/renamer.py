@@ -1,8 +1,15 @@
 from __future__ import annotations
 
+import os
 import uuid
 from dataclasses import dataclass
 from pathlib import Path
+
+_SKIP_NAMES = {
+    "desktop.ini",
+    "thumbs.db",
+    ".ds_store",
+}
 
 
 @dataclass(frozen=True)
@@ -21,8 +28,22 @@ class RenameOptions:
     descending: bool = False
 
 
+def _is_renamable_file(path: Path) -> bool:
+    if not path.is_file():
+        return False
+    name = path.name
+    lowered = name.lower()
+    if lowered in _SKIP_NAMES:
+        return False
+    if lowered.startswith("__file_renamer_") and lowered.endswith("__.tmp"):
+        return False
+    if name.startswith("~$"):
+        return False
+    return True
+
+
 def _sorted_files(folder: Path, sort_by: str, descending: bool = False) -> list[Path]:
-    files = [p for p in folder.iterdir() if p.is_file()]
+    files = [p for p in folder.iterdir() if _is_renamable_file(p)]
     if sort_by == "modified":
         ordered = sorted(files, key=lambda p: (p.stat().st_mtime, p.name.lower()))
     else:
@@ -73,21 +94,53 @@ def plan_renames(folder: Path, options: RenameOptions) -> list[RenamePlan]:
     return plans
 
 
+def _same_file(a: Path, b: Path) -> bool:
+    try:
+        return os.path.normcase(os.path.abspath(a)) == os.path.normcase(os.path.abspath(b))
+    except OSError:
+        return a == b
+
+
 def _validate_plans(plans: list[RenamePlan]) -> None:
     if not plans:
         return
 
-    sources = {p.source.resolve() for p in plans}
-    targets = [p.target.resolve() for p in plans]
+    sources = {os.path.normcase(os.path.abspath(p.source)) for p in plans}
+    targets = [os.path.normcase(os.path.abspath(p.target)) for p in plans]
 
     if len(set(targets)) != len(targets):
         raise ValueError("Rename plan produces duplicate target names.")
 
-    for target in targets:
-        if target.exists() and target not in sources:
+    for plan in plans:
+        target = plan.target
+        target_key = os.path.normcase(os.path.abspath(target))
+        if target.exists() and target_key not in sources:
             raise FileExistsError(
                 f"A file already exists at the target path: {target.name}"
             )
+
+
+def _friendly_os_error(exc: OSError, path: Path) -> OSError:
+    winerror = getattr(exc, "winerror", None)
+    errno = getattr(exc, "errno", None)
+    hints: list[str] = []
+
+    if winerror in {5, 32} or errno in {13, 16}:
+        hints.append("the file may be open in another app")
+        hints.append(
+            "if this folder is on OneDrive, right-click files and choose "
+            "'Always keep on this device', or pause OneDrive sync and try again"
+        )
+    elif winerror in {433, 439} or "cloud" in str(exc).lower():
+        hints.append(
+            "OneDrive may still be downloading this file — wait for sync, then retry"
+        )
+
+    detail = str(exc).strip() or exc.__class__.__name__
+    message = f"Could not rename '{path.name}': {detail}"
+    if hints:
+        message += " (" + "; ".join(hints) + ")"
+    return OSError(message)
 
 
 def apply_renames(plans: list[RenamePlan]) -> int:
@@ -96,25 +149,31 @@ def apply_renames(plans: list[RenamePlan]) -> int:
         return 0
 
     folder = plans[0].source.parent
-    temp_pairs: list[tuple[Path, Path]] = []
+    temp_pairs: list[tuple[Path, Path, Path]] = []
     token = uuid.uuid4().hex[:12]
 
     try:
         for index, plan in enumerate(plans):
-            if plan.source == plan.target:
+            if _same_file(plan.source, plan.target):
                 continue
-            temp = folder / f".file-renamer-{token}-{index}.tmp"
-            plan.source.rename(temp)
-            temp_pairs.append((temp, plan.target))
+            temp = folder / f"__file_renamer_{token}_{index}__.tmp"
+            try:
+                os.replace(plan.source, temp)
+            except OSError as exc:
+                raise _friendly_os_error(exc, plan.source) from exc
+            temp_pairs.append((plan.source, temp, plan.target))
 
-        for temp, final in temp_pairs:
-            temp.rename(final)
+        for _source, temp, final in temp_pairs:
+            try:
+                os.replace(temp, final)
+            except OSError as exc:
+                raise _friendly_os_error(exc, final) from exc
         return len(temp_pairs)
     except OSError:
-        for temp, final in reversed(temp_pairs):
-            if temp.exists() and not final.exists():
+        for source, temp, final in reversed(temp_pairs):
+            if temp.exists() and not source.exists():
                 try:
-                    temp.rename(final)
+                    os.replace(temp, source)
                 except OSError:
                     pass
         raise

@@ -24,8 +24,11 @@ To publish a release yourself: tag a version (e.g. `v0.1.0`) and push — GitHub
 - Base name, starting number, zero-padding, and separator (`Photo_0001.jpg`, `Photo 0001.jpg`, etc.)
 - Sort by file name or last modified time, ascending or descending
 - Live preview (up to 500 rows shown)
+- In-app confirmation banner (works reliably in the Windows .exe)
 - Two-phase rename to reduce name-collision issues mid-run
+- Clearer errors for locked files / OneDrive sync issues
 - Validation when a target filename already exists
+- Modern Windows folder picker and refreshed desktop UI
 
 ## Usage
 

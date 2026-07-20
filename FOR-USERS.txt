@@ -21,6 +21,9 @@ How to use:
 Tips:
   - Only files directly inside the folder you pick are renamed (not subfolders).
   - Make a backup copy of important files before renaming, just in case.
+  - OneDrive folders: if rename fails, right-click files and choose
+    "Always keep on this device", or pause OneDrive sync, then try again.
+  - After you click Rename files, confirm with the orange banner in the app.
 
 Uninstall:
   Delete FileRenamer.exe. Nothing else was installed.
