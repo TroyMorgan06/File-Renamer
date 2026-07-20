@@ -22,7 +22,7 @@ To publish a release yourself: tag a version (e.g. `v0.1.0`) and push — GitHub
 
 - Folder picker for the files you want to rename (files in that folder only, not subfolders)
 - Base name, starting number, zero-padding, and separator (`Photo_0001.jpg`, `Photo 0001.jpg`, etc.)
-- Sort by file name or last modified time before numbering
+- Sort by file name or last modified time, ascending or descending
 - Live preview (up to 500 rows shown)
 - Two-phase rename to reduce name-collision issues mid-run
 - Validation when a target filename already exists

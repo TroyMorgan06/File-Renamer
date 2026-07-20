@@ -12,10 +12,11 @@ First time only:
   Click "More info", then "Run anyway". This is normal for free indie tools.
 
 How to use:
-  1. Browse to the folder that contains your files.
+  1. Click Browse and choose the folder that contains your files.
   2. Enter a base name and starting number.
-  3. Check the preview.
-  4. Click "Rename files" and confirm.
+  3. Optionally set Order by (name / modified) and Direction (Ascending / Descending).
+  4. Check the preview.
+  5. Click "Rename files" and confirm.
 
 Tips:
   - Only files directly inside the folder you pick are renamed (not subfolders).

@@ -18,13 +18,18 @@ class RenameOptions:
     padding: int = 4
     separator: str = "_"
     sort_by: str = "name"  # "name" | "modified"
+    descending: bool = False
 
 
-def _sorted_files(folder: Path, sort_by: str) -> list[Path]:
+def _sorted_files(folder: Path, sort_by: str, descending: bool = False) -> list[Path]:
     files = [p for p in folder.iterdir() if p.is_file()]
     if sort_by == "modified":
-        return sorted(files, key=lambda p: (p.stat().st_mtime, p.name.lower()))
-    return sorted(files, key=lambda p: p.name.lower())
+        ordered = sorted(files, key=lambda p: (p.stat().st_mtime, p.name.lower()))
+    else:
+        ordered = sorted(files, key=lambda p: p.name.lower())
+    if descending:
+        ordered.reverse()
+    return ordered
 
 
 def _build_target_name(
@@ -49,7 +54,7 @@ def plan_renames(folder: Path, options: RenameOptions) -> list[RenamePlan]:
     if not folder.is_dir():
         raise NotADirectoryError(f"Not a directory: {folder}")
 
-    files = _sorted_files(folder, options.sort_by)
+    files = _sorted_files(folder, options.sort_by, options.descending)
     plans: list[RenamePlan] = []
     number = options.start_number
 

@@ -40,6 +40,24 @@ def test_rejects_empty_base_name(tmp_path: Path) -> None:
         plan_renames(tmp_path, RenameOptions(base_name="   "))
 
 
+def test_sort_descending_by_name(tmp_path: Path) -> None:
+    for name in ("a.txt", "b.txt", "c.txt"):
+        (tmp_path / name).write_text(name, encoding="utf-8")
+
+    plans = plan_renames(
+        tmp_path,
+        RenameOptions(
+            base_name="Item",
+            start_number=1,
+            padding=1,
+            separator="_",
+            descending=True,
+        ),
+    )
+    assert [p.source.name for p in plans] == ["c.txt", "b.txt", "a.txt"]
+    assert [p.target.name for p in plans] == ["Item_1.txt", "Item_2.txt", "Item_3.txt"]
+
+
 def test_rejects_clobbering_existing_file(tmp_path: Path) -> None:
     source = tmp_path / "a.txt"
     source.write_text("a", encoding="utf-8")
