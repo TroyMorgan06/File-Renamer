@@ -2,7 +2,7 @@
 
 Batch-rename hundreds or thousands of files in one go: pick a folder, set a base name and starting number, preview the new names, then apply.
 
-**For clients and non-developers:** download **`FileRenamer.exe`** from [Releases](https://github.com/YOUR_USERNAME/file-renamer/releases) — no Python, no install wizard, no extra packages. Double-click and use. See [FOR-USERS.txt](FOR-USERS.txt) for step-by-step instructions you can send to anyone.
+**For clients and non-developers:** download **`FileRenamer.exe`** from [Releases](https://github.com/TroyMorgan06/File-Renamer/releases) — no Python, no install wizard, no extra packages. Double-click and use. See [FOR-USERS.txt](FOR-USERS.txt) for step-by-step instructions you can send to anyone.
 
 The app uses only the Python standard library at runtime (tkinter for the UI). The `.exe` version bundles that runtime inside the file so end users need nothing else.
 
@@ -43,7 +43,7 @@ Only regular files in the selected folder are renamed.
 Requires Python 3.10+ and tkinter (included with the official Windows installer from [python.org](https://www.python.org/downloads/)).
 
 ```powershell
-git clone https://github.com/YOUR_USERNAME/file-renamer.git
+git clone https://github.com/TroyMorgan06/File-Renamer.git
 cd file-renamer
 $env:PYTHONPATH = "src"
 python -m file_renamer
@@ -81,4 +81,3 @@ PyInstaller is a **build-time** tool only — it is not required to run the `.ex
 
 MIT — see [LICENSE](LICENSE).
 
-Replace `YOUR_USERNAME` in GitHub URLs when you publish the repo.
